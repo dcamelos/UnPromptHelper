@@ -1,0 +1,28 @@
+services:
+  prompt-agent:
+    build:
+      context: ./prompt-agent
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./prompt-agent:/app  # Sincroniza tu código en tiempo real
+    env_file:
+      - ./prompt-agent/.env
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    command: bun run dev
+    environment:
+      - NEXT_TELEMETRY_DISABLED=1

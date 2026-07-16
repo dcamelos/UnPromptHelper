@@ -1,0 +1,55 @@
+# ==========================================
+# 1. Globales del Sistema y editores
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ==========================================
+# 2. Frontend (Next.js & Node/pnpm)
+# ==========================================
+# Dependencias y caché local de pnpm
+**/node_modules/
+**/.pnpm-store/
+**/.pnpm-debug.log*
+
+# Carpetas de construcción de Next.js
+**/.next/
+**/out/
+**/build/
+
+# Logs de error de npm/pnpm/yarn
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
+
+# TypeScript
+**/*.tsbuildinfo
+
+# ==========================================
+# 3. Backend (Python, uv, venv)
+# ==========================================
+# Entornos virtuales (el .venv de uv/pip)
+**/.venv/
+**/venv/
+**/env/
+**/ENV/
+
+# Archivos compilados de Python y caché
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+
+# ==========================================
+# 4. Seguridad (¡NUNCA SUBAS ESTO!)
+# ==========================================
+**/.env
+**/.env.*
+# Excluir explícitamente los ejemplos si los creas
+!**/.env.example
