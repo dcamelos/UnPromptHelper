@@ -6,7 +6,7 @@ import { NextRequest } from "next/server";
 const serviceAdapter = new ExperimentalEmptyAdapter();
 const runtime = new CopilotRuntime({
   agents: {
-    prompt_agent: new LangGraphHttpAgent({ url: "http://localhost:8000/agent" }),
+    prompt_agent: new LangGraphHttpAgent({ url: `${process.env.PROMPT_AGENT_URL ?? "http://localhost:8000"}/agent` }),
   },
 });
 

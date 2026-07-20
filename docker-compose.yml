@@ -26,3 +26,6 @@ services:
     command: bun run dev
     environment:
       - NEXT_TELEMETRY_DISABLED=1
+      - PROMPT_AGENT_URL=http://prompt-agent:8000
+    depends_on:
+      - prompt-agent

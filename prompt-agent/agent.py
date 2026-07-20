@@ -1,5 +1,4 @@
 #prompt-agent/agent.py
-import json
 import os
 from typing import Annotated, List, Literal, Optional, Sequence
 from copilotkit import CopilotKitState
@@ -42,6 +41,8 @@ class PromptImprovement(BaseModel):
 class OptimizedPromptResult(BaseModel):
     optimized_prompt: str = Field(description="Prompt completamente optimizado.")
     title: str = Field(description="Nombre corto del propósito del prompt.")
+    tech_stack: str = Field(description="Stack tecnológico detectado o relevante (ej: 'React, Python' o 'Genérico').")
+    seniority: str = Field(description="Nivel de seniority esperado para la respuesta (ej: 'Senior', 'Junior').")
     improvements: List[PromptImprovement]
     recommendations: List[str] = Field(description="Recomendaciones adicionales.")
 
@@ -78,6 +79,8 @@ class PromptAgentState(CopilotKitState):
     evaluation_score: int = 0
     feedback_notes: Optional[str] = None
     iterations: int = 0  # Control para evitar bucles infinitos
+    tech_stack: Optional[str] = None
+    seniority: Optional[str] = None
 
 classifier = llm.with_structured_output(PromptIntent)
 optimizer = llm.with_structured_output(OptimizedPromptResult)
@@ -91,6 +94,7 @@ CLASSIFY_SYSTEM_PROMPT = (
     "Eres un clasificador experto de un asistente de Ingeniería de Prompts.\n"
     "Tarea actual detectada: {target_task}\n"
     "Existe un prompt activo en memoria: {has_prompt}\n\n"
+    "Conversación hasta ahora:\n{history}\n\n"
     "Clasifica la última intención del usuario con precisión."
 )
 
@@ -115,7 +119,13 @@ def classify_node(state: PromptAgentState) -> dict:
     humans = [m for m in state["messages"] if isinstance(m, HumanMessage)]
     if not humans:
         return {"intent": "chat"}
-    
+
+    # Si el último mensaje es un ToolMessage, este run viene del resultado de una
+    # tool del frontend (updateOptimizerState), no de un mensaje nuevo del usuario.
+    # Cortamos aquí para no volver a clasificar/optimizar/evaluar sin necesidad.
+    if isinstance(state["messages"][-1], ToolMessage):
+        return {"intent": "chat"}
+
     user_msg = humans[-1].content.lower()
     history_summary = "\n".join(f"{type(m).__name__}: {m.content}" for m in state["messages"][-6:])
     
@@ -158,10 +168,12 @@ def optimize_node(state: PromptAgentState) -> dict:
         )),
         HumanMessage(content=f"Requerimiento original: {user_input}"),
     ])
-    
+
     return {
         "current_prompt": result.optimized_prompt,
         "improvements_log": [imp.model_dump() for imp in result.improvements],
+        "tech_stack": result.tech_stack,
+        "seniority": result.seniority,
         "iterations": state.get("iterations", 0) + 1
     }
 
@@ -192,6 +204,8 @@ def modify_node(state: PromptAgentState) -> dict:
     return {
         "current_prompt": result.optimized_prompt,
         "improvements_log": [imp.model_dump() for imp in result.improvements],
+        "tech_stack": result.tech_stack,
+        "seniority": result.seniority,
         "iterations": state.get("iterations", 0) + 1
     }
 
@@ -225,24 +239,25 @@ def respond_node(state: PromptAgentState) -> dict:
     # --- FLUJO DE CONSOLIDACIÓN Y EJECUCIÓN DE ACCIÓN ---
     prompt_final = state.get("current_prompt") or ""
     log_mejoras = state.get("improvements_log") or []
-    
-    # Extraer variables dinámicas del historial o contexto para rellenar la acción de CopilotKit
-    history_context = "\n".join([m.content for m in state["messages"] if isinstance(m, HumanMessage)])
-    
-    input_con_contexto = (
-        f"Historial de conversación:\n{history_context}\n\n"
-        f"Prompt Optimizado:\n{prompt_final}\n\n"
-        f"Registro de Mejoras Realizadas:\n{json.dumps(log_mejoras)}"
+
+    analisis_critico = (
+        "\n".join(
+            f"- {m['technique_used']} ({m['impact']}): {m['explanation']}"
+            for m in log_mejoras
+        )
+        if log_mejoras
+        else "No se registraron mejoras específicas."
     )
 
-    # Invocamos el LLM estructurado para mapear los argumentos exactos esperados por el Front-end
-    ui_payload: UpdateOptimizerStateArgs = llm.with_structured_output(UpdateOptimizerStateArgs).invoke([
-        SystemMessage(content=(
-            "Analiza el contexto provisto y genera un objeto UpdateOptimizerStateArgs. "
-            "Infere de la conversación qué 'tech_stack' se discutió (o 'Genérico' si no aplica) y el 'seniority' adecuado."
-        )),
-        HumanMessage(content=input_con_contexto)
-    ])
+    # tech_stack/seniority ya vienen del propio optimizer (ver optimize_node/modify_node):
+    # no hace falta una llamada LLM adicional solo para reempaquetar datos que ya están en el estado.
+    ui_payload = UpdateOptimizerStateArgs(
+        target_task=state.get("target_task") or "",
+        tech_stack=state.get("tech_stack") or "Genérico",
+        seniority=state.get("seniority") or "No especificado",
+        prompt_optimizado=prompt_final,
+        analisis_critico=analisis_critico,
+    )
 
     # Construimos la llamada nativa a la acción del SDK de CopilotKit
     tool_call_id = "call_update_optimizer_state_chat"
