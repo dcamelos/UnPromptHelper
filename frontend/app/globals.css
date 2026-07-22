@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #030712;
+  --surface: #111827;
+  --surface-light: #1f2937;
+
+  --primary: #7c3aed;
+  --primary-hover: #8b5cf6;
+
+  --accent: #06b6d4;
+
+  --success: #10b981;
+
+  --foreground: #f9fafb;
+  --foreground-muted: #9ca3af;
+
+  --border: #1f2937;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
 }
 
 body {
-  background: var(--background);
+  margin: 0;
+
+  background:
+    radial-gradient(circle at top, #1e1b4b 0%, #030712 45%),
+    linear-gradient(180deg, #020617, #030712);
+
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+
+  font-family: var(--font-geist-sans);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scroll */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4b5563;
+}
+
+/* Cards */
+
+.glass-card {
+  background: rgba(17, 24, 39, .75);
+
+  backdrop-filter: blur(18px);
+
+  border: 1px solid rgba(255,255,255,.05);
+
+  border-radius: 22px;
+
+  box-shadow:
+      0 8px 30px rgba(0,0,0,.30);
+}
+
+/* Botón principal */
+
+.primary-button {
+
+  background: linear-gradient(
+      135deg,
+      #7c3aed,
+      #4f46e5
+  );
+
+  transition: .25s;
+
+  border-radius: 14px;
+}
+
+.primary-button:hover {
+
+  transform: translateY(-2px);
+
+  box-shadow:
+      0 8px 24px rgba(124,58,237,.35);
+}
+
+/* Aparición */
+
+.fade-up {
+
+    animation: fadeUp .45s ease;
+}
+
+@keyframes fadeUp {
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(18px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+/* ==========================================
+   CopilotKit Theme
+   ========================================== */
+
+:root {
+
+  /* Color principal */
+  --copilot-kit-primary-color: #7c3aed !important;
+
+  /* Texto principal */
+  --copilot-kit-contrast-color: #f8fafc !important;
+
+  /* Fondo completo del chat */
+  --copilot-kit-background-color: #111827 !important;
+
+  /* Fondo del área de escritura */
+  --copilot-kit-input-background-color: #1f2937 !important;
+
+  /* Color de las respuestas secundarias */
+  --copilot-kit-secondary-color: #111827 !important;
+
+  /* Separadores */
+  --copilot-kit-separator-color: #374151 !important;
+
+  /* Texto gris */
+  --copilot-kit-muted-color: #9ca3af !important;
+
+  --copilot-kit-secondary-contrast-color: #9ca3af !important; 
 }
