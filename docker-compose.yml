@@ -6,7 +6,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./prompt-agent:/app  # Sincroniza tu código en tiempo real
+      - ./prompt-agent:/app
     env_file:
       - ./prompt-agent/.env
     environment:
@@ -22,7 +22,6 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
-      - /app/.next
     command: bun run dev
     environment:
       - NEXT_TELEMETRY_DISABLED=1
